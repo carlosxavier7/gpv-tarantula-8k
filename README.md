@@ -11,7 +11,7 @@ Botões ABXY, d-pad, bumpers, gatilhos (com força), analógicos (movimento, inc
 ## Link pronto para o OBS
 
 ```
-https://overlay.gamepadviewer.com/?p=1&css=https://carlosxavier7.github.io/gpv-tarantula-8k/tarantula-8k.css
+https://app.gpv.gg/?p=1&css=https%3A%2F%2Fcarlosxavier7.github.io%2Fgpv-tarantula-8k%2Ftarantula-8k.css
 ```
 
 No OBS: **Fontes → + → Navegador**, cole o link em **URL**, largura **800**, altura **600**. Depois aperte qualquer botão do controle (ele fica cinza até o primeiro clique).

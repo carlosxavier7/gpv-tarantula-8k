@@ -141,14 +141,14 @@
 
 <script>
 (() => {
-  const OVERLAY = 'https://overlay.gamepadviewer.com/';
+  const OVERLAY = 'https://app.gpv.gg/'; // mesmo formato do "Copy link" do site do GamePad Viewer
   const cssUrl = new URL('tarantula-8k.css', location.href).href;
   const $ = (id) => document.getElementById(id);
 
   // ---------- link pro OBS
   function buildLink() {
     const p = $('optP').value, sc = $('optSc').value;
-    let url = `${OVERLAY}?p=${p}&css=${cssUrl}`;
+    let url = `${OVERLAY}?p=${p}&css=${encodeURIComponent(cssUrl)}`;
     if (sc !== '1') url += `&sc=${sc}`;
     if ($('optMeter').checked) url += '&smeter=1';
     if ($('optNoCurve').checked) url += '&nocurve=1';
