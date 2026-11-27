@@ -10,15 +10,27 @@ Botões ABXY, d-pad, bumpers, gatilhos (com força), analógicos (movimento, inc
 
 ## Link pronto para o OBS
 
+**Recomendado** (escolhe sozinho o controle certo, com as mesmas animações do GamePad Viewer):
+
 ```
-https://app.gpv.gg/?p=1&css=https%3A%2F%2Fcarlosxavier7.github.io%2Fgpv-tarantula-8k%2Ftarantula-8k.css
+https://carlosxavier7.github.io/gpv-tarantula-8k/overlay.html
 ```
 
 No OBS: **Fontes → + → Navegador**, cole o link em **URL**, largura **800**, altura **600**. Depois aperte qualquer botão do controle (ele fica cinza até o primeiro clique).
 
+Alguns controles 8K aparecem duas vezes no Windows: como "Xbox 360 Controller (XInput)" e como "PC Gamepad" genérico, que tem os botões trocados (A vira B, Home acende a setinha, d-pad e analógico direito não funcionam). O link recomendado usa sempre o XInput. Para ver na tela o que o OBS está enxergando, use `overlay.html?diag=1`.
+
+Pelo GamePad Viewer também funciona, mas aí o número do controle (`p=`) tem que ser o do XInput, e no OBS a ordem pode ser diferente da do navegador:
+
+```
+https://app.gpv.gg/?p=1&css=https%3A%2F%2Fcarlosxavier7.github.io%2Fgpv-tarantula-8k%2Ftarantula-8k.css
+```
+
+Os parâmetros valem para os dois links (no recomendado, comece com `?` em vez de `&`):
+
 | Parâmetro | O que faz |
 |---|---|
-| `p=1` … `p=4` | Qual controle mostrar. Se o seu não reagir, troque o número. Use o que aparece como "XInput / STANDARD GAMEPAD". |
+| `p=1` … `p=4` | Força um controle. No link recomendado, sem `p` = automático. |
 | `sc=0.5` | Tamanho (0.5 = metade). A fonte do OBS fica 800×600 vezes a escala. |
 | `smeter=1` | Gatilho enche de baixo pra cima, como um medidor. |
 | `nocurve=1` | Analógico só desliza, sem inclinação 3D. |

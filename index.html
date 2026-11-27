@@ -93,7 +93,7 @@
     <section class="card">
       <h2>Link pro OBS</h2>
       <label class="row">Número do controle
-        <select id="optP"><option value="1">Controle 1</option><option value="2">Controle 2</option><option value="3">Controle 3</option><option value="4">Controle 4</option></select>
+        <select id="optP"><option value="0" selected>Automático</option><option value="1">Controle 1</option><option value="2">Controle 2</option><option value="3">Controle 3</option><option value="4">Controle 4</option></select>
       </label>
       <label class="row">Tamanho
         <select id="optSc"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select>
@@ -106,9 +106,14 @@
       </label>
 
       <div class="out">
-        <div class="lbl">Cole no OBS (Fonte → Navegador → URL)</div>
-        <div class="copy"><input type="text" id="obsUrl" readonly><button id="copyObs">Copiar</button></div>
-        <p class="hint" id="sizeHint"></p>
+        <div class="lbl">Cole no OBS — recomendado (Fonte → Navegador → URL)</div>
+        <div class="copy"><input type="text" id="autoUrl" readonly><button id="copyAuto">Copiar</button></div>
+        <p class="hint"><span id="sizeHint"></span> Escolhe sozinho o controle certo (XInput), com as mesmas animações do GamePad Viewer.</p>
+      </div>
+      <div class="out">
+        <div class="lbl">Link pelo GamePad Viewer (app.gpv.gg)</div>
+        <div class="copy"><input type="text" id="obsUrl" readonly><button class="ghost" id="copyObs">Copiar</button></div>
+        <p class="hint">Aqui o número do controle precisa estar certo. No OBS a ordem pode ser diferente da do navegador: se o A virar B e as setinhas não funcionarem, troque o <code>p=</code> ou use o link de cima.</p>
       </div>
       <div class="out">
         <div class="lbl">Só o CSS (campo “Custom Skin” do site do GPV)</div>
@@ -121,7 +126,7 @@
     <section class="card">
       <h2>Qual é o número do meu controle?</h2>
       <ul class="pads" id="pads"><li class="empty">Nenhum controle detectado ainda. Com o controle ligado, aperte qualquer botão.</li></ul>
-      <p class="hint">O controle que acender quando você apertar um botão é o seu. Use o número dele no link. Se aparecerem dois (alguns controles 8K aparecem como “Xbox 360 Controller (XInput)” e também como “PC Gamepad”), escolha o <b>XInput / STANDARD GAMEPAD</b>.</p>
+      <p class="hint">Alguns controles 8K aparecem duas vezes no Windows: como “Xbox 360 Controller (XInput)” e como “PC Gamepad” genérico, que tem os botões trocados. O <b>link recomendado</b> ignora o genérico sozinho. No link do GamePad Viewer, o número tem que ser o do <b>XInput / STANDARD GAMEPAD</b>, e no OBS ele pode ser diferente do que aparece aqui.</p>
     </section>
 
     <section class="card">
@@ -130,7 +135,7 @@
         <li>No OBS, em <b>Fontes</b>, clique em <b>+</b> → <b>Navegador</b>.</li>
         <li>Cole o link em <b>URL</b> e use <b>Largura 800</b> e <b>Altura 600</b> (ou o tamanho indicado ao lado).</li>
         <li>Clique em OK e <b>aperte qualquer botão</b> do controle: ele aparece em cinza até o primeiro clique.</li>
-        <li>Se o controle não reagir, troque o <b>Número do controle</b> e copie o link de novo.</li>
+        <li>Se aparecer outro controle ou nenhum, coloque um número em <b>Número do controle</b> e copie o link de novo. Para ver o que o OBS enxerga, acrescente <code>&amp;diag=1</code> (ou <code>?diag=1</code>) no fim do link recomendado.</li>
       </ol>
       <p class="hint">Pelo site do GamePad Viewer também funciona: <a href="https://beta.gamepadviewer.com/generate" target="_blank" rel="noopener">URL Generator</a> → Skin → <b>Custom Skin</b> → cole o link do CSS → <b>Copy link</b>.</p>
     </section>
@@ -146,13 +151,17 @@
   const $ = (id) => document.getElementById(id);
 
   // ---------- link pro OBS
+  let detectedP = 1; // posição do controle XInput entre os conectados, como o GPV conta
   function buildLink() {
-    const p = $('optP').value, sc = $('optSc').value;
-    let url = `${OVERLAY}?p=${p}&css=${encodeURIComponent(cssUrl)}`;
-    if (sc !== '1') url += `&sc=${sc}`;
-    if ($('optMeter').checked) url += '&smeter=1';
-    if ($('optNoCurve').checked) url += '&nocurve=1';
-    $('obsUrl').value = url;
+    const sel = $('optP').value, sc = $('optSc').value;
+    let extra = '';
+    if (sc !== '1') extra += `&sc=${sc}`;
+    if ($('optMeter').checked) extra += '&smeter=1';
+    if ($('optNoCurve').checked) extra += '&nocurve=1';
+    const autoQuery = ((sel !== '0' ? `&p=${sel}` : '') + extra).replace(/^&/, '');
+    $('autoUrl').value = new URL('overlay.html', location.href).href + (autoQuery ? '?' + autoQuery : '');
+    const p = sel !== '0' ? sel : String(detectedP);
+    $('obsUrl').value = `${OVERLAY}?p=${p}&css=${encodeURIComponent(cssUrl)}${extra}`;
     $('cssUrl').value = cssUrl;
     $('sizeHint').textContent = `Tamanho da fonte no OBS: ${Math.round(800 * sc)} × ${Math.round(600 * sc)}.`;
     meter = $('optMeter').checked;
@@ -164,6 +173,7 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(el.value).then(done, () => { el.select(); document.execCommand('copy'); done(); });
     else { el.select(); document.execCommand('copy'); done(); }
   }
+  $('copyAuto').addEventListener('click', (e) => copy('autoUrl', e.currentTarget));
   $('copyObs').addEventListener('click', (e) => copy('obsUrl', e.currentTarget));
   $('copyCss').addEventListener('click', (e) => copy('cssUrl', e.currentTarget));
 
@@ -231,10 +241,10 @@
   const t0 = performance.now();
   function frame(now) {
     const pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean);
-    pads.forEach((g) => {
+    pads.forEach((g, pos) => {
       if (activity(g)) {
         lastActive[g.index] = now;
-        if (g.mapping === 'standard' && livePad !== g.index) { livePad = g.index; $('optP').value = String(g.index + 1); buildLink(); }
+        if (g.mapping === 'standard' && livePad !== g.index) { livePad = g.index; detectedP = pos + 1; buildLink(); }
       }
     });
     listPads(pads, now);
@@ -242,7 +252,7 @@
     if (live && now - (lastActive[live.index] || 0) < 8000) {
       render({ buttons: live.buttons.map((b) => b.value), axes: live.axes });
       $('liveDot').classList.add('live');
-      $('liveTxt').textContent = `Ao vivo: Controle ${live.index + 1}. Esse é o número que vai no link.`;
+      $('liveTxt').textContent = `Ao vivo: seu controle XInput (Controle ${detectedP} neste navegador).`;
       $('pvMode').textContent = 'seu controle';
     } else {
       render(demo((now - t0) / 1000));

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarantula 8K — overlay</title>
+  <link rel="stylesheet" href="tarantula-8k.css">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+    #pad { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; }
+    #diag { position: absolute; left: 8px; top: 8px; z-index: 10; display: none; max-width: calc(100% - 16px);
+      font: 13px/1.45 Consolas, "Cascadia Mono", monospace; color: #fff; background: rgba(0, 0, 0, .78);
+      padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <!-- Mesma estrutura de classes do GamePad Viewer, para a skin tarantula-8k.css funcionar igual -->
+  <div class="controller custom half active disconnected" id="pad">
+    <div class="triggers"><span class="trigger left"></span><span class="trigger right"></span><span class="trigger-button left"></span><span class="trigger-button right"></span><span class="clear"></span></div>
+    <div class="bumpers"><span class="bumper left"></span><span class="bumper right"></span><span class="clear"></span></div>
+    <div class="touchpad"></div>
+    <div class="quadrant p0"></div>
+    <div class="meta"></div>
+    <div class="arrows"><span class="back"></span><span class="start"></span><span class="clear"></span></div>
+    <div class="abxy"><span class="button a"></span><span class="button b"></span><span class="button x"></span><span class="button y"></span></div>
+    <div class="sticks"><span class="stick left"></span><span class="stick right"></span></div>
+    <div class="wheels"><span class="wheel left"></span><span class="wheel right"></span></div>
+    <div class="dpad"><span class="face up"></span><span class="face down"></span><span class="face left"></span><span class="face right"></span></div>
+    <div class="fstick"></div>
+  </div>
+  <div id="diag"></div>
+
+  <script>
+  /*
+   * Overlay da skin Tarantula 8K com a mesma animação do GamePad Viewer, mas escolhendo o controle sozinho:
+   * usa o controle com mapeamento padrão (XInput / STANDARD GAMEPAD) e ignora cópias genéricas ("PC Gamepad")
+   * que alguns controles 8K criam no Windows. Parâmetros (iguais aos do GamePad Viewer):
+   *   p=1..4     força um controle (igual ao GPV). Sem p = automático.
+   *   sc=0.5     escala      op=0.8   opacidade      dz=0.25  zona morta dos analógicos
+   *   smeter=1   gatilho como medidor      nocurve=1  analógico sem inclinação      soffset=22  quanto o analógico anda
+   *   bg=00B140  fundo de chroma key       diag=1     mostra na tela quais controles o OBS está vendo
+   */
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const num = (k, d) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? v : d; };
+    const P = q.get('p') ? Math.max(1, Math.min(4, parseInt(q.get('p'), 10) || 1)) : 0;
+    const SC = num('sc', 1), OP = num('op', 1), DZ = num('dz', 0.25), OFF = num('soffset', 22);
+    const METER = q.get('smeter') === '1', CURVE = q.get('nocurve') !== '1', DIAG = q.get('diag') === '1';
+    const BG = (q.get('bg') || '').trim();
+    if (/^#?[0-9a-f]{3,8}$/i.test(BG)) document.body.style.background = BG.startsWith('#') ? BG : '#' + BG;
+
+    const pad = document.getElementById('pad'), diag = document.getElementById('diag');
+    pad.style.transform = `scale(${SC}) translate(-50%, -50%)`;
+    pad.style.opacity = OP;
+    if (DIAG) diag.style.display = 'block';
+
+    const $ = (s) => pad.querySelector(s);
+    const btnEls = [$('.button.a'), $('.button.b'), $('.button.x'), $('.button.y'), $('.bumper.left'), $('.bumper.right'), null, null,
+      $('.back'), $('.start'), $('.stick.left'), $('.stick.right'), $('.face.up'), $('.face.down'), $('.face.left'), $('.face.right'), $('.meta')];
+    const trig = [$('.trigger.left'), $('.trigger.right')], sticks = [$('.stick.left'), $('.stick.right')];
+
+    // "usou agora" = mudou em relação a como o controle estava quando apareceu (o genérico fica com eixo parado em -1)
+    const baseline = {}, lastActive = {};
+    function touched(g) {
+      const key = g.index + '|' + g.id;
+      if (!baseline[key]) { baseline[key] = { b: g.buttons.map((b) => b.value), a: g.axes.slice() }; return false; }
+      const base = baseline[key];
+      return g.buttons.some((b, i) => Math.abs(b.value - (base.b[i] || 0)) > 0.5) ||
+        g.axes.some((a, i) => i < 8 && Math.abs(a - (base.a[i] || 0)) > 0.6);
+    }
+
+    function pick(list, now) {
+      if (P) return list[P - 1] || null;                          // igual ao GPV: posição entre os conectados
+      const std = list.filter((g) => g.mapping === 'standard');
+      const pool = std.length ? std : list;
+      let best = null, bestT = -Infinity;
+      pool.forEach((g) => { const t = lastActive[g.index] || 0; if (t > bestT) { best = g; bestT = t; } });
+      return best;
+    }
+
+    function render(g) {
+      const val = (i) => (g.buttons[i] ? g.buttons[i].value : 0);
+      btnEls.forEach((el, i) => el && el.classList.toggle('pressed', val(i) > 0.25));
+      trig.forEach((el, k) => {
+        const v = val(6 + k);
+        if (METER) { el.style.opacity = 1; el.style.clipPath = `inset(${(1 - v) * 100 - 0.00001}% 0px 0px 0px)`; }
+        else { el.style.opacity = v; el.style.clipPath = ''; }
+      });
+      sticks.forEach((el, k) => {
+        let x = g.axes[k * 2] || 0, y = g.axes[k * 2 + 1] || 0;
+        if (Math.hypot(x, y) < DZ) { x = 0; y = 0; }
+        el.style.marginLeft = x * OFF + 'px';
+        el.style.marginTop = y * OFF + 'px';
+        el.style.transform = CURVE ? `rotateX(${-y * OFF}deg) rotateY(${x * OFF}deg)` : '';
+      });
+    }
+
+    let lastDiag = '';
+    function frame(now) {
+      const list = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean);
+      list.forEach((g) => { if (touched(g)) lastActive[g.index] = now; });
+      const g = pick(list, now);
+      pad.classList.toggle('disconnected', !g);
+      if (g) render(g);
+      if (DIAG) {
+        const txt = (list.length ? list : []).map((x, i) => {
+          const on = x.buttons.map((b, j) => (b.value > 0.5 ? j : null)).filter((j) => j !== null);
+          const ax = x.axes.map((a) => a.toFixed(2)).join(' ');
+          return `${x === g ? '>>' : '  '} posição ${i + 1} (índice ${x.index}) ${x.mapping || 'genérico'}\n   ${x.id}\n   botões: ${on.join(',') || '-'}   eixos: ${ax}`;
+        }).join('\n') || 'Nenhum controle. Aperte um botão.';
+        const head = `modo: ${P ? 'p=' + P : 'automático'}\n`;
+        if (head + txt !== lastDiag) { diag.textContent = head + txt; lastDiag = head + txt; }
+      }
+      requestAnimationFrame(frame);
+    }
+    window.tarantula8k = { frame: (t) => { const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; frame(t || performance.now()); window.requestAnimationFrame = raf; } };
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
