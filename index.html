@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarantula 8K — skin para o GamePad Viewer</title>
+  <meta name="description" content="Skin do controle Tarantula 8K (laranja) para o GamePad Viewer: link pronto para o OBS, com botões, gatilhos e analógicos animados.">
+  <link rel="stylesheet" href="tarantula-8k.css">
+  <style>
+    :root {
+      --bg: #111113; --card: #1a1a1d; --card2: #222226; --line: #2e2e33; --text: #ececef; --muted: #a2a2ab;
+      --accent: #ff5a1f; --accent2: #ff8a4c; --ok: #3ccf7a; --warn: #ffb648;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+    a { color: var(--accent2); }
+    main { max-width: 1040px; margin: 0 auto; padding: 28px 16px 60px; }
+    header h1 { font-size: clamp(26px, 4.4vw, 40px); line-height: 1.1; margin: 0 0 8px; letter-spacing: -.02em; }
+    header h1 span { color: var(--accent); }
+    header p { margin: 0; color: var(--muted); max-width: 680px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; margin-top: 24px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .card h2 { font-size: 17px; margin: 0 0 12px; }
+    .card h2 small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+
+    /* prévia: mesma estrutura de classes do GamePad Viewer */
+    .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #26262b, #151517 70%); }
+    .stage .controller { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+    .dot.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+    label.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    label.row:last-of-type { border-bottom: 0; }
+    select, input[type=text] { background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 14px; }
+    input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+    .out { margin-top: 14px; }
+    .out .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    .copy { display: flex; gap: 8px; }
+    .copy input { flex: 1; min-width: 0; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; }
+    button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    button:hover { background: #ff6d36; }
+    button.ghost { background: var(--card2); border: 1px solid var(--line); color: var(--text); font-weight: 500; }
+    .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+
+    .pads { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .pads li { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; transition: border-color .1s, box-shadow .1s; }
+    .pads li.hot { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 90, 31, .25); }
+    .pads b { color: var(--accent2); }
+    .pads .id { color: var(--muted); font-size: 12.5px; word-break: break-word; }
+    .tag { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+    .tag.ok { background: rgba(60, 207, 122, .14); color: var(--ok); }
+    .tag.warn { background: rgba(255, 182, 72, .14); color: var(--warn); }
+    .empty { color: var(--muted); font-size: 14px; }
+
+    ol.steps { margin: 0; padding-left: 20px; font-size: 14.5px; }
+    ol.steps li { margin: 6px 0; }
+    code { background: var(--card2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+    .wide { margin-top: 18px; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Tarantula 8K <span>×</span> GamePad Viewer</h1>
+    <p>Skin do controle Tarantula 8K laranja para mostrar na live: botões, d-pad, gatilhos, bumpers, analógicos (com L3/R3) e Home reagem em tempo real, do jeito que o GamePad Viewer anima.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Prévia <small id="pvMode">demonstração automática</small></h2>
+      <div class="stage" id="stage">
+        <div class="controller custom half active" id="pv">
+          <div class="triggers"><span class="trigger left"></span><span class="trigger right"></span><span class="trigger-button left"></span><span class="trigger-button right"></span><span class="clear"></span></div>
+          <div class="bumpers"><span class="bumper left"></span><span class="bumper right"></span><span class="clear"></span></div>
+          <div class="touchpad"></div>
+          <div class="quadrant p0"></div>
+          <div class="meta"></div>
+          <div class="arrows"><span class="back"></span><span class="start"></span><span class="clear"></span></div>
+          <div class="abxy"><span class="button a"></span><span class="button b"></span><span class="button x"></span><span class="button y"></span></div>
+          <div class="sticks"><span class="stick left"></span><span class="stick right"></span></div>
+          <div class="wheels"><span class="wheel left"></span><span class="wheel right"></span></div>
+          <div class="dpad"><span class="face up"></span><span class="face down"></span><span class="face left"></span><span class="face right"></span></div>
+          <div class="fstick"></div>
+        </div>
+      </div>
+      <div class="status"><span class="dot" id="liveDot"></span><span id="liveTxt">Conecte o controle e aperte qualquer botão para ver ele aqui.</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Link pro OBS</h2>
+      <label class="row">Número do controle
+        <select id="optP"><option value="1">Controle 1</option><option value="2">Controle 2</option><option value="3">Controle 3</option><option value="4">Controle 4</option></select>
+      </label>
+      <label class="row">Tamanho
+        <select id="optSc"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select>
+      </label>
+      <label class="row">Gatilho como medidor (enche de baixo pra cima)
+        <input type="checkbox" id="optMeter">
+      </label>
+      <label class="row">Analógico sem inclinação 3D
+        <input type="checkbox" id="optNoCurve">
+      </label>
+
+      <div class="out">
+        <div class="lbl">Cole no OBS (Fonte → Navegador → URL)</div>
+        <div class="copy"><input type="text" id="obsUrl" readonly><button id="copyObs">Copiar</button></div>
+        <p class="hint" id="sizeHint"></p>
+      </div>
+      <div class="out">
+        <div class="lbl">Só o CSS (campo “Custom Skin” do site do GPV)</div>
+        <div class="copy"><input type="text" id="cssUrl" readonly><button class="ghost" id="copyCss">Copiar</button></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid wide">
+    <section class="card">
+      <h2>Qual é o número do meu controle?</h2>
+      <ul class="pads" id="pads"><li class="empty">Nenhum controle detectado ainda. Com o controle ligado, aperte qualquer botão.</li></ul>
+      <p class="hint">O controle que acender quando você apertar um botão é o seu. Use o número dele no link. Se aparecerem dois (alguns controles 8K aparecem como “Xbox 360 Controller (XInput)” e também como “PC Gamepad”), escolha o <b>XInput / STANDARD GAMEPAD</b>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Como colocar na live</h2>
+      <ol class="steps">
+        <li>No OBS, em <b>Fontes</b>, clique em <b>+</b> → <b>Navegador</b>.</li>
+        <li>Cole o link em <b>URL</b> e use <b>Largura 800</b> e <b>Altura 600</b> (ou o tamanho indicado ao lado).</li>
+        <li>Clique em OK e <b>aperte qualquer botão</b> do controle: ele aparece em cinza até o primeiro clique.</li>
+        <li>Se o controle não reagir, troque o <b>Número do controle</b> e copie o link de novo.</li>
+      </ol>
+      <p class="hint">Pelo site do GamePad Viewer também funciona: <a href="https://beta.gamepadviewer.com/generate" target="_blank" rel="noopener">URL Generator</a> → Skin → <b>Custom Skin</b> → cole o link do CSS → <b>Copy link</b>.</p>
+    </section>
+  </div>
+
+  <footer>Skin feita por fã para uso em live, sem ligação com o fabricante do controle nem com o GamePad Viewer. Desenhos em SVG gerados por <code>build.js</code>.</footer>
+</main>
+
+<script>
+(() => {
+  const OVERLAY = 'https://overlay.gamepadviewer.com/';
+  const cssUrl = new URL('tarantula-8k.css', location.href).href;
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- link pro OBS
+  function buildLink() {
+    const p = $('optP').value, sc = $('optSc').value;
+    let url = `${OVERLAY}?p=${p}&css=${cssUrl}`;
+    if (sc !== '1') url += `&sc=${sc}`;
+    if ($('optMeter').checked) url += '&smeter=1';
+    if ($('optNoCurve').checked) url += '&nocurve=1';
+    $('obsUrl').value = url;
+    $('cssUrl').value = cssUrl;
+    $('sizeHint').textContent = `Tamanho da fonte no OBS: ${Math.round(800 * sc)} × ${Math.round(600 * sc)}.`;
+    meter = $('optMeter').checked;
+    curve = !$('optNoCurve').checked;
+  }
+  ['optP', 'optSc', 'optMeter', 'optNoCurve'].forEach((id) => $(id).addEventListener('change', buildLink));
+  function copy(inputId, btn) {
+    const el = $(inputId), done = () => { const t = btn.textContent; btn.textContent = 'Copiado!'; setTimeout(() => (btn.textContent = t), 1400); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(el.value).then(done, () => { el.select(); document.execCommand('copy'); done(); });
+    else { el.select(); document.execCommand('copy'); done(); }
+  }
+  $('copyObs').addEventListener('click', (e) => copy('obsUrl', e.currentTarget));
+  $('copyCss').addEventListener('click', (e) => copy('cssUrl', e.currentTarget));
+
+  // ---------- prévia (mesma lógica de animação do GamePad Viewer)
+  let meter = false, curve = true;
+  const pv = $('pv'), stage = $('stage'), q = (s) => pv.querySelector(s);
+  const btnEls = [q('.button.a'), q('.button.b'), q('.button.x'), q('.button.y'), q('.bumper.left'), q('.bumper.right'), null, null,
+    q('.back'), q('.start'), q('.stick.left'), q('.stick.right'), q('.face.up'), q('.face.down'), q('.face.left'), q('.face.right'), q('.meta')];
+  const trig = [q('.trigger.left'), q('.trigger.right')], sticks = [q('.stick.left'), q('.stick.right')];
+  function fit() { pv.style.transform = `scale(${stage.clientWidth / 800})`; }
+  addEventListener('resize', fit); fit();
+
+  function render(st) {
+    btnEls.forEach((el, i) => el && el.classList.toggle('pressed', (st.buttons[i] || 0) > 0.25));
+    trig.forEach((el, k) => {
+      const v = st.buttons[6 + k] || 0;
+      if (meter) { el.style.opacity = 1; el.style.clipPath = `inset(${(1 - v) * 100}% 0 0 0)`; }
+      else { el.style.opacity = v; el.style.clipPath = ''; }
+    });
+    sticks.forEach((el, k) => {
+      let x = st.axes[k * 2] || 0, y = st.axes[k * 2 + 1] || 0;
+      if (Math.hypot(x, y) < 0.25) { x = 0; y = 0; }
+      el.style.marginLeft = x * 22 + 'px'; el.style.marginTop = y * 22 + 'px';
+      el.style.transform = curve ? `rotateX(${-y * 22}deg) rotateY(${x * 22}deg)` : '';
+    });
+  }
+  const STEPS = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'up', 'right', 'down', 'left', 'back', 'start', 'home', 'ls', 'rs', 'l3', 'r3'];
+  const MAP = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, back: 8, start: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15, home: 16 };
+  function demo(t) {
+    const k = Math.floor(t / 0.75) % STEPS.length, u = (t % 0.75) / 0.75, s = STEPS[k], b = [], ax = [0, 0, 0, 0];
+    if (s in MAP) b[MAP[s]] = u < 0.7 ? 1 : 0;
+    if (s === 'lt') b[6] = Math.sin(u * Math.PI);
+    if (s === 'rt') b[7] = Math.sin(u * Math.PI);
+    if (s === 'ls') { ax[0] = Math.cos(u * 2 * Math.PI); ax[1] = Math.sin(u * 2 * Math.PI); }
+    if (s === 'rs') { ax[2] = Math.cos(u * 2 * Math.PI); ax[3] = Math.sin(u * 2 * Math.PI); }
+    return { buttons: b, axes: ax };
+  }
+
+  // ---------- controles conectados
+  const lastActive = {}, baseline = {};
+  let shownPads = '';
+  // "apertou algo" = mudou em relação a como o controle estava quando apareceu (alguns têm eixo parado em -1)
+  function activity(g) {
+    const key = g.index + g.id;
+    if (!baseline[key]) { baseline[key] = { b: g.buttons.map((b) => b.value), a: g.axes.slice() }; return false; }
+    const base = baseline[key];
+    return g.buttons.some((b, i) => Math.abs(b.value - (base.b[i] || 0)) > 0.5) ||
+      g.axes.some((a, i) => i < 8 && Math.abs(a - (base.a[i] || 0)) > 0.6);
+  }
+  function listPads(pads, now) {
+    const sig = pads.map((g) => g.index + g.id + g.mapping + ((now - (lastActive[g.index] || -1e9)) < 600)).join('|');
+    if (sig === shownPads) return;
+    shownPads = sig;
+    const ul = $('pads');
+    if (!pads.length) { ul.innerHTML = '<li class="empty">Nenhum controle detectado ainda. Com o controle ligado, aperte qualquer botão.</li>'; return; }
+    ul.innerHTML = pads.map((g) => {
+      const hot = now - (lastActive[g.index] || -1e9) < 600;
+      const tag = g.mapping === 'standard' ? '<span class="tag ok">padrão ✓</span>' : '<span class="tag warn">mapeamento genérico</span>';
+      return `<li class="${hot ? 'hot' : ''}"><b>Controle ${g.index + 1}</b>${tag}<div class="id"></div></li>`;
+    }).join('');
+    [...ul.querySelectorAll('.id')].forEach((el, i) => (el.textContent = pads[i].id));
+  }
+
+  let livePad = null;
+  const t0 = performance.now();
+  function frame(now) {
+    const pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean);
+    pads.forEach((g) => {
+      if (activity(g)) {
+        lastActive[g.index] = now;
+        if (g.mapping === 'standard' && livePad !== g.index) { livePad = g.index; $('optP').value = String(g.index + 1); buildLink(); }
+      }
+    });
+    listPads(pads, now);
+    const live = pads.find((g) => g.index === livePad && g.mapping === 'standard');
+    if (live && now - (lastActive[live.index] || 0) < 8000) {
+      render({ buttons: live.buttons.map((b) => b.value), axes: live.axes });
+      $('liveDot').classList.add('live');
+      $('liveTxt').textContent = `Ao vivo: Controle ${live.index + 1}. Esse é o número que vai no link.`;
+      $('pvMode').textContent = 'seu controle';
+    } else {
+      render(demo((now - t0) / 1000));
+      $('liveDot').classList.remove('live');
+      $('liveTxt').textContent = 'Conecte o controle e aperte qualquer botão para ver ele aqui.';
+      $('pvMode').textContent = 'demonstração automática';
+    }
+    requestAnimationFrame(frame);
+  }
+  buildLink();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
